@@ -182,10 +182,12 @@ export class Search extends View {
    * Hands the query to a search engine, in a new tab.
    *
    * @param {string} url The engine's search URL, with the query appended.
+   * @param {KeyboardEvent} [event] A shortcut to consume only when there's a query.
    */
-  externalSearch(url) {
+  externalSearch(url, event) {
     let value = this.value;
     if (value) {
+      event?.preventDefault();
       if (this.scope.name()) {
         value = `${this.scope.name()} ${value}`;
       }
@@ -204,9 +206,12 @@ export class Search extends View {
     this.externalSearch("https://stackoverflow.com/search?q=");
   }
 
-  /** Searches DuckDuckGo. */
-  duckduckgo() {
-    this.externalSearch("https://duckduckgo.com/?t=devdocs&q=");
+  /**
+   * Leaves Alt+D to the browser's address bar when the search is empty.
+   * @param {KeyboardEvent} event
+   */
+  duckduckgo(event) {
+    this.externalSearch("https://duckduckgo.com/?t=devdocs&q=", event);
   }
 
   /** @param {unknown[]} results One batch of matches. */

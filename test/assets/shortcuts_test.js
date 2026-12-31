@@ -5,6 +5,8 @@ import test from "node:test";
 
 import { app } from "../../assets/javascripts/app/app.js";
 import { Shortcuts } from "../../assets/javascripts/app/shortcuts.js";
+import { $ } from "../../assets/javascripts/lib/util.js";
+import { Search } from "../../assets/javascripts/views/search/search.js";
 
 /**
  * Feeds a key event to the dispatcher the way the document listener would.
@@ -79,6 +81,28 @@ test("the alt chords go by the key's position, not the character it types", () =
 
   assert.equal(press(shortcuts, "ß", { code: "KeyS", altKey: true }), true);
   assert.equal(triggered, true);
+});
+
+test("alt + d only overrides the address bar when there is a query", (t) => {
+  const shortcuts = new Shortcuts();
+  const search = Object.create(Search.prototype);
+  search.scope = { name: () => "CSS" };
+  search.reset = () => (search.value = "");
+  shortcuts.on("altD", search.duckduckgo.bind(search));
+  const popup = t.mock.method($, "popup", () => {});
+  const altD = () => press(shortcuts, "d", { code: "KeyD", altKey: true });
+
+  search.value = "";
+  assert.equal(altD(), false);
+  assert.equal(popup.mock.callCount(), 0);
+
+  search.value = "grid gap";
+  assert.equal(altD(), true);
+  assert.equal(popup.mock.callCount(), 1);
+  assert.deepEqual(popup.mock.calls[0].arguments, [
+    "https://duckduckgo.com/?t=devdocs&q=CSS%20grid%20gap",
+  ]);
+  assert.equal(altD(), false);
 });
 
 test("alt + / shows the search results again", () => {

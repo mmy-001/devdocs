@@ -347,8 +347,7 @@ export class Shortcuts extends Events {
         this.trigger("altC");
         return false;
       case "KeyD":
-        this.trigger("altD");
-        return false;
+        return this.trigger("altD", event);
       case "KeyF":
         return this.trigger("altF", event);
       case "KeyG":
