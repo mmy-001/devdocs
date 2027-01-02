@@ -36,7 +36,7 @@ module Docs
     HTML
 
     def get_latest_version(opts)
-      get_github_tags('duckdb', 'duckdb', opts)[0]['name']
+      get_github_tags('duckdb', 'duckdb', opts)[0]['name'].to_s.delete_prefix('v')
     end
   end
 end
